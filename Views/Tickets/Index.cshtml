@@ -1,0 +1,84 @@
+@model List<TicketDto>
+
+@{
+    ViewData["Title"] = "Ticket'lar";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>@ViewData["Title"]</h1>
+    <a asp-action="Create" class="btn btn-primary">Yeni Ticket Aç</a>
+</div>
+
+@if (Model.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Başlık</th>
+                    <th>Departman</th>
+                    <th>Durum</th>
+                    <th>Öncelik</th>
+                    <th>Oluşturulma Tarihi</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ticket in Model.OrderByDescending(t => t.Priority).ThenByDescending(t => t.CreatedAt))
+                {
+                    <tr>
+                        <td><strong>#@ticket.Id</strong></td>
+                        <td>@ticket.Title</td>
+                        <td>@ticket.DepartmentName</td>
+                        <td>
+                            @switch (ticket.Status)
+                            {
+                                case TicketStatus.Open:
+                                    <span class="badge bg-danger">Açık</span>
+                                    break;
+                                case TicketStatus.InProgress:
+                                    <span class="badge bg-warning">İşlemde</span>
+                                    break;
+                                case TicketStatus.Resolved:
+                                    <span class="badge bg-info">Çözüldü</span>
+                                    break;
+                                case TicketStatus.Closed:
+                                    <span class="badge bg-secondary">Kapalı</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            @switch (ticket.Priority)
+                            {
+                                case TicketPriority.High:
+                                    <span class="badge bg-danger">Yüksek</span>
+                                    break;
+                                case TicketPriority.Medium:
+                                    <span class="badge bg-warning">Orta</span>
+                                    break;
+                                case TicketPriority.Low:
+                                    <span class="badge bg-success">Düşük</span>
+                                    break;
+                            }
+                        </td>
+                        <td>@ticket.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@ticket.Id" class="btn btn-sm btn-info">Detaylar</a>
+                            @if (User.IsInRole("Admin") || User.IsInRole("Support"))
+                            {
+                                <a asp-action="Edit" asp-route-id="@ticket.Id" class="btn btn-sm btn-warning">Düzenle</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <strong>Bilgi:</strong> Henüz hiç ticket'ınız yok. <a asp-action="Create">Yeni bir ticket açmak için tıklayınız.</a>
+    </div>
+}

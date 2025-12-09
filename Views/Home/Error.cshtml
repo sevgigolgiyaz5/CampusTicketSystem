@@ -1,0 +1,19 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Hata";
+}
+
+<h1 class="text-danger">Hata</h1>
+<h2 class="text-danger">Bir hata oluştu!</h2>
+
+@if (Model.ShowRequestId)
+{
+    <p>
+        <strong>İstek Kimliği:</strong> <code>@Model.RequestId</code>
+    </p>
+}
+
+<h3>Geliştirme Modu</h3>
+<p>
+    Geliştirme modu etkinleştirildiğinde, ayrıntılı hata bilgileri görüntülenir. Üretim ortamında bu bilgileri gizleyin.
+</p>

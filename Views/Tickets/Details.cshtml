@@ -1,0 +1,231 @@
+@using CampusTicketSystem.DTOs
+@using CampusTicketSystem.Models
+@using System.Linq
+
+
+@model TicketDto
+
+@{
+    ViewData["Title"] = "Ticket Detayları";
+    var comments = ViewBag.Comments as List<CommentDto>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Ticket #@Model.Id - @Model.Title</h1>
+    <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Ticket Bilgileri</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Durum:</strong>
+                        @switch (Model.Status)
+                        {
+                            case TicketStatus.Open:
+                                <span class="badge bg-danger">Açık</span>
+                                break;
+                            case TicketStatus.InProgress:
+                                <span class="badge bg-warning">İşlemde</span>
+                                break;
+                            case TicketStatus.Resolved:
+                                <span class="badge bg-info">Çözüldü</span>
+                                break;
+                            case TicketStatus.Closed:
+                                <span class="badge bg-secondary">Kapalı</span>
+                                break;
+                        }
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Öncelik:</strong>
+                        @switch (Model.Priority)
+                        {
+                            case TicketPriority.High:
+                                <span class="badge bg-danger">Yüksek</span>
+                                break;
+                            case TicketPriority.Medium:
+                                <span class="badge bg-warning">Orta</span>
+                                break;
+                            case TicketPriority.Low:
+                                <span class="badge bg-success">Düşük</span>
+                                break;
+                        }
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Departman:</strong> @Model.DepartmentName
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Atanan Personel:</strong>
+                        @(string.IsNullOrEmpty(Model.AssignedToUserName) ? "Atanmamış" : Model.AssignedToUserName)
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Oluşturan:</strong> @Model.CreatedByUserName
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Oluşturulma Tarihi:</strong> @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <strong>Açıklama:</strong>
+                    <p class="mt-2">@Model.Description</p>
+                </div>
+
+                @if (User.IsInRole("Admin") || User.IsInRole("Support") || User.IsInRole("Department"))
+                {
+                    <hr />
+                    <div class="mb-3">
+                        <h6>İşlemler</h6>
+
+                        <form method="post" asp-action="UpdateStatus" asp-controller="Tickets" class="d-inline">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <select asp-for="Status"
+                                    class="form-select form-select-sm d-inline w-auto me-2"
+                                    asp-items="Html.GetEnumSelectList<TicketStatus>()">
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-primary">Durumu Güncelle</button>
+                        </form>
+
+
+                        @* Buraya ViewBag.SupportUsers vs. ile personel listesi doldurabilirsin *@
+                        @if (User.IsInRole("Admin") || User.IsInRole("Department"))
+                        {
+                            <form method="post" asp-action="Assign" asp-controller="Tickets" class="d-inline ms-3">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <select name="assignedToUserId" class="form-select form-select-sm d-inline w-auto me-2" required>
+                                    <option value="">-- Personel Seçiniz --</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-success">Ata</button>
+                            </form>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Yorumlar (@Model.CommentCount)</h5>
+            </div>
+            <div class="card-body">
+                @if (comments != null && comments.Any())
+                {
+                    foreach (var comment in comments)
+                    {
+                        <div class="mb-3 p-3 border rounded">
+                            <strong>@comment.CreatedByUserName</strong>
+                            <small class="text-muted">- @comment.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+                            <p class="mt-2 mb-0">@comment.Content</p>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted">Henüz yorum yok.</p>
+                }
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <hr />
+                    <form method="post" asp-action="Create" asp-controller="Comments">
+                        <div class="mb-3">
+                            <label for="content" class="form-label">Yorum Ekle</label>
+                            <textarea name="content" id="content" class="form-control" rows="4" placeholder="Yorumunuzu yazınız" required></textarea>
+                            <input type="hidden" name="ticketId" value="@Model.Id" />
+                            @if (ViewBag.AIResponseDraft != null && (User.IsInRole("Admin") || User.IsInRole("Support") || User.IsInRole("Department")))
+                            {
+                                <small class="form-text text-muted">💡 AI cevap taslağını kullanmak için sağdaki "Taslağı Kullan" butonuna tıklayın.</small>
+                            }
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary">Yorum Ekle</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- AI Özet (Support personeli için) -->
+        @if ((User.IsInRole("Admin") || User.IsInRole("Support") || User.IsInRole("Department")) && ViewBag.AISummary != null)
+        {
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">🤖 AI Özeti</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">@ViewBag.AISummary</p>
+                </div>
+            </div>
+        }
+
+        <!-- AI Cevap Taslağı (Support personeli için) -->
+        @if ((User.IsInRole("Admin") || User.IsInRole("Support") || User.IsInRole("Department")) && ViewBag.AIResponseDraft != null)
+        {
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">✍️ AI Cevap Taslağı</h5>
+                </div>
+                <div class="card-body">
+                    <textarea id="aiResponseDraft" class="form-control" rows="6" readonly>@ViewBag.AIResponseDraft</textarea>
+                    <button type="button" class="btn btn-sm btn-primary mt-2" onclick="useAIDraft()">Taslağı Kullan</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary mt-2" onclick="copyAIDraft()">Kopyala</button>
+                </div>
+            </div>
+        }
+
+        <!-- Ticket Özeti -->
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Ticket Özeti</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Durum:</strong> @Model.Status</p>
+                <p><strong>Öncelik:</strong> @Model.Priority</p>
+                <p><strong>Departman:</strong> @Model.DepartmentName</p>
+                <p><strong>Atanan:</strong> @(string.IsNullOrEmpty(Model.AssignedToUserName) ? "Atanmamış" : Model.AssignedToUserName)</p>
+                <p><strong>Oluşturan:</strong> @Model.CreatedByUserName</p>
+                <p><strong>Oluşturulma:</strong> @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</p>
+
+                @if (Model.UpdatedAt.HasValue)
+                {
+                    <p><strong>Güncellenme:</strong> @Model.UpdatedAt.Value.ToString("dd.MM.yyyy HH:mm")</p>
+                }
+                @if (Model.ResolvedAt.HasValue)
+                {
+                    <p><strong>Çözülme:</strong> @Model.ResolvedAt.Value.ToString("dd.MM.yyyy HH:mm")</p>
+                }
+            </div>
+        </div>
+    </div>
+
+<script>
+    function useAIDraft() {
+        const draft = document.getElementById('aiResponseDraft').value;
+        const commentTextarea = document.getElementById('content');
+        if (commentTextarea) {
+            commentTextarea.value = draft;
+            commentTextarea.focus();
+            // Scroll to comment section
+            commentTextarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
+
+    function copyAIDraft() {
+        const draft = document.getElementById('aiResponseDraft');
+        draft.select();
+        document.execCommand('copy');
+        alert('Cevap taslağı kopyalandı!');
+    }
+</script>
+</div>

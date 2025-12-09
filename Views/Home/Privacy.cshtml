@@ -1,0 +1,45 @@
+@{
+    ViewData["Title"] = "Gizlilik Politikası";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h2 class="mb-0">@ViewData["Title"]</h2>
+            </div>
+            <div class="card-body">
+                <h4>Kişisel Verilerin Korunması</h4>
+                <p>
+                    Kampüs Destek Sistemi, kullanıcılarının kişisel verilerini korumak için gerekli tüm önlemleri almaktadır. 
+                    Sistemde saklanan tüm bilgiler güvenli bir şekilde işlenmekte ve üçüncü taraflarla paylaşılmamaktadır.
+                </p>
+
+                <h4 class="mt-4">Veri Toplama</h4>
+                <p>
+                    Sistem, ticket oluşturma ve yönetimi için gerekli olan minimum düzeyde kişisel veri toplamaktadır:
+                </p>
+                <ul>
+                    <li>Ad Soyad</li>
+                    <li>E-posta adresi</li>
+                    <li>Öğrenci numarası (opsiyonel)</li>
+                    <li>Rol bilgisi</li>
+                </ul>
+
+                <h4 class="mt-4">Veri Kullanımı</h4>
+                <p>
+                    Toplanan veriler yalnızca ticket yönetimi ve destek hizmetlerinin sağlanması amacıyla kullanılmaktadır.
+                </p>
+
+                <h4 class="mt-4">İletişim</h4>
+                <p>
+                    Gizlilik politikası ile ilgili sorularınız için lütfen sistem yöneticisi ile iletişime geçiniz.
+                </p>
+
+                <div class="mt-4">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Ana Sayfaya Dön</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

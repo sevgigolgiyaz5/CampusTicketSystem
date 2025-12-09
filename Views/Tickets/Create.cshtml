@@ -1,0 +1,186 @@
+@model CreateTicketDto
+
+@{
+    ViewData["Title"] = "Yeni Ticket Aç";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">🤖 AI Destekli Ticket Oluşturma</h5>
+                <small>Sadece sorununuzu açıklayın, AI otomatik olarak kategori ve öncelik önerecektir.</small>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" id="ticketForm">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label">
+                            <strong>Sorun Açıklaması <span class="text-danger">*</span></strong>
+                        </label>
+                        <textarea asp-for="Description" 
+                                  id="descriptionInput" 
+                                  class="form-control" 
+                                  rows="6" 
+                                  placeholder="Örn: Yurt odasında Wi-Fi sürekli kopuyor, LMS'ye giremiyorum. Derslerime erişemiyorum ve ödevlerimi yapamıyorum."
+                                  required></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                        <small class="form-text text-muted">Sorununuzu detaylı olarak açıklayınız. AI otomatik olarak en uygun departman ve öncelik seviyesini önerecektir.</small>
+                    </div>
+
+                    <!-- AI Önerileri Bölümü -->
+                    <div id="aiSuggestions" class="mb-3" style="display: none;">
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading">🤖 AI Önerileri</h6>
+                            <div id="aiSuggestionContent"></div>
+                            <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="useAISuggestions">Önerileri Kullan</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="ignoreAISuggestions">Manuel Seç</button>
+                        </div>
+                    </div>
+
+                    <!-- Manuel Seçim (Gizli başlangıçta) -->
+                    <div id="manualSelection" style="display: none;">
+                        <div class="mb-3">
+                            <label asp-for="DepartmentId" class="form-label">Departman</label>
+                            <select asp-for="DepartmentId"
+                                    id="departmentSelect"
+                                    class="form-select"
+                                    asp-items="ViewBag.Departments">
+                                <option value="">-- Departman Seçiniz --</option>
+                            </select>
+                            <span asp-validation-for="DepartmentId" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Priority" class="form-label">Öncelik</label>
+                            <select asp-for="Priority" id="prioritySelect" class="form-select">
+                                <option value="">-- Öncelik Seçiniz --</option>
+                                <option value="0">Düşük</option>
+                                <option value="1">Orta</option>
+                                <option value="2">Yüksek</option>
+                            </select>
+                            <span asp-validation-for="Priority" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Hidden fields -->
+                    <input type="hidden" asp-for="DepartmentId" id="hiddenDepartmentId" />
+                    <input type="hidden" asp-for="Priority" id="hiddenPriority" />
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a asp-action="Index" class="btn btn-secondary">İptal</a>
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <span id="submitText">Ticket Aç</span>
+                            <span id="submitSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        let aiSuggestion = null;
+
+        // Description değiştiğinde AI önerisi al
+        $('#descriptionInput').on('input', debounce(function() {
+            const description = $(this).val();
+            if (description.length > 20) {
+                getAISuggestions(description);
+            }
+        }, 1000));
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        function getAISuggestions(description) {
+            $('#submitBtn').prop('disabled', true);
+            $('#submitText').text('AI analiz ediyor...');
+            $('#submitSpinner').removeClass('d-none');
+
+            $.ajax({
+                url: '@Url.Action("GetAISuggestions", "Tickets")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ description: description }),
+                success: function(data) {
+                    aiSuggestion = data;
+                    displayAISuggestions(data);
+                    $('#submitBtn').prop('disabled', false);
+                    $('#submitText').text('Ticket Aç');
+                    $('#submitSpinner').addClass('d-none');
+                },
+                error: function() {
+                    $('#aiSuggestions').hide();
+                    $('#manualSelection').show();
+                    $('#submitBtn').prop('disabled', false);
+                    $('#submitText').text('Ticket Aç');
+                    $('#submitSpinner').addClass('d-none');
+                }
+            });
+        }
+
+        function displayAISuggestions(suggestion) {
+            const content = `
+                <p><strong>Önerilen Departman:</strong> ${suggestion.suggestedDepartmentName}</p>
+                <p><strong>Önerilen Öncelik:</strong> ${getPriorityText(suggestion.suggestedPriority)}</p>
+                <p class="mb-0"><small><strong>Gerekçe:</strong> ${suggestion.reasoning || 'AI analizi sonucu'}</small></p>
+            `;
+            $('#aiSuggestionContent').html(content);
+            $('#aiSuggestions').show();
+            $('#manualSelection').hide();
+        }
+
+        function getPriorityText(priority) {
+            const priorities = { 0: 'Düşük', 1: 'Orta', 2: 'Yüksek' };
+            return priorities[priority] || 'Orta';
+        }
+
+        $('#useAISuggestions').on('click', function() {
+            if (aiSuggestion) {
+                $('#hiddenDepartmentId').val(aiSuggestion.suggestedDepartmentId);
+                $('#hiddenPriority').val(aiSuggestion.suggestedPriority);
+                $('#departmentSelect').val(aiSuggestion.suggestedDepartmentId);
+                $('#prioritySelect').val(aiSuggestion.suggestedPriority);
+                $('#aiSuggestions').hide();
+            }
+        });
+
+        $('#ignoreAISuggestions').on('click', function() {
+            $('#aiSuggestions').hide();
+            $('#manualSelection').show();
+        });
+
+        // Form submit
+        $('#ticketForm').on('submit', function() {
+            const deptId = $('#hiddenDepartmentId').val() || $('#departmentSelect').val();
+            const priority = $('#hiddenPriority').val() || $('#prioritySelect').val();
+
+            if (!deptId || priority === '') {
+                alert('Lütfen departman ve öncelik seçiniz veya AI önerilerini kullanınız.');
+                return false;
+            }
+
+            $('#hiddenDepartmentId').val(deptId);
+            $('#hiddenPriority').val(priority);
+        });
+    </script>
+}
+

@@ -1,0 +1,85 @@
+@model TicketStatisticsDto
+
+@{
+    ViewData["Title"] = "Anasayfa";
+}
+
+<h1>Anasayfa</h1>
+
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Toplam Ticket'lar</h5>
+                <h2>@Model.TotalTickets</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-danger">
+            <div class="card-body">
+                <h5 class="card-title">Açık Ticket'lar</h5>
+                <h2>@Model.OpenTickets</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">İşlemde Olan</h5>
+                <h2>@Model.InProgressTickets</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Çözülen Ticket'lar</h5>
+                <h2>@Model.ResolvedTickets</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Öncelik Dağılımı</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Yüksek Öncelik:</strong> <span class="badge bg-danger">@Model.HighPriorityTickets</span></p>
+                <p><strong>Orta Öncelik:</strong> <span class="badge bg-warning">@Model.MediumPriorityTickets</span></p>
+                <p><strong>Düşük Öncelik:</strong> <span class="badge bg-success">@Model.LowPriorityTickets</span></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Durum Dağılımı</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Açık:</strong> <span class="badge bg-danger">@Model.OpenTickets</span></p>
+                <p><strong>İşlemde:</strong> <span class="badge bg-warning">@Model.InProgressTickets</span></p>
+                <p><strong>Çözüldü:</strong> <span class="badge bg-info">@Model.ResolvedTickets</span></p>
+                <p><strong>Kapalı:</strong> <span class="badge bg-secondary">@Model.ClosedTickets</span></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0">Hızlı Bağlantılar</h5>
+            </div>
+            <div class="card-body">
+                <a href="@Url.Action("Index", "Tickets")" class="btn btn-sm btn-primary d-block mb-2">Ticket'larımı Görüntüle</a>
+                <a href="@Url.Action("Create", "Tickets")" class="btn btn-sm btn-success d-block mb-2">Yeni Ticket Aç</a>
+                @if (User.IsInRole("Admin") || User.IsInRole("Department"))
+                {
+                    <a href="@Url.Action("Index", "Reports")" class="btn btn-sm btn-info d-block">Raporları Görüntüle</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

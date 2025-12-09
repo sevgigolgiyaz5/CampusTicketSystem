@@ -1,0 +1,55 @@
+@{
+    ViewData["Title"] = "Raporlar";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Departman Raporu</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Departmanınıza ait ticket'ların detaylı raporunu görüntüleyin.</p>
+                <a href="@Url.Action("DepartmentReport", "Reports")" class="btn btn-primary">Raporu Görüntüle</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Destek Personeli Performansı</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Destek personelinin haftalık performans raporunu görüntüleyin.</p>
+                <a href="@Url.Action("StaffPerformance", "Reports")" class="btn btn-success">Raporu Görüntüle</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Sistem İstatistikleri</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Sistemin genel istatistiklerini görüntüleyin.</p>
+                <a href="@Url.Action("Statistics", "Reports")" class="btn btn-info">İstatistikleri Görüntüle</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0">Departman İstatistikleri</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Departmanınızın istatistiklerini görüntüleyin.</p>
+                <a href="@Url.Action("DepartmentStatistics", "Reports")" class="btn btn-warning">İstatistikleri Görüntüle</a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  # SQL Server Database
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: campusticket-db
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourStrong@Passw0rd
+      - MSSQL_PID=Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test: /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P YourStrong@Passw0rd -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - campusticket-network
+
+  # Ticket Service (Main Application)
+  ticket-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: campusticket-service
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80
+      - ConnectionStrings__DefaultConnection=Server=db;Database=CampusTicketSystemDb;User Id=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=true;MultipleActiveResultSets=true
+      - ServiceAuth__ApiKey=${SERVICE_API_KEY:-default-api-key-12345}
+      - Calendar__ApiUrl=${CALENDAR_API_URL:-}
+      - OpenAI__ApiKey=${OPENAI_API_KEY:-}
+      - Email__SmtpHost=${EMAIL_SMTP_HOST:-}
+      - Email__SmtpPort=${EMAIL_SMTP_PORT:-587}
+      - Email__SmtpUser=${EMAIL_SMTP_USER:-}
+      - Email__SmtpPassword=${EMAIL_SMTP_PASSWORD:-}
+      - Slack__WebhookUrl=${SLACK_WEBHOOK_URL:-}
+    ports:
+      - "5000:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - campusticket-network
+    volumes:
+      - ./logs:/app/logs
+
+volumes:
+  sqlserver_data:
+
+networks:
+  campusticket-network:
+    driver: bridge
+

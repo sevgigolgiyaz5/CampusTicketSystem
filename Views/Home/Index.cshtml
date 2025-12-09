@@ -1,0 +1,39 @@
+@{
+    ViewData["Title"] = "Anasayfa";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Kampüs Destek & Ticket Yönetim Sistemi</h1>
+    <p class="lead">Kampüs içi akademik, teknik ve idari sorunları çözmek için burdasınız.</p>
+</div>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="row mt-4">
+        <div class="col-md-6 offset-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Hoş Geldiniz!</h5>
+                    <p class="card-text">Destek almak için yeni bir ticket açabilir veya mevcut ticket'larınızı takip edebilirsiniz.</p>
+                    <a href="@Url.Action("Index", "Tickets")" class="btn btn-primary">Ticket'larımı Görüntüle</a>
+                    <a href="@Url.Action("Create", "Tickets")" class="btn btn-success">Yeni Ticket Aç</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row mt-4">
+        <div class="col-md-6 offset-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Giriş Yapın</h5>
+                    <p class="card-text">Destek almak için lütfen giriş yapınız veya yeni bir hesap oluşturunuz.</p>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Giriş Yap</a>
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-success">Kayıt Ol</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
